@@ -1,3 +1,4 @@
+
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
@@ -6,18 +7,40 @@ import authRoutes from './auth.js';
 import movieRoutes from './movies.js';
 import userRoutes from './user.js';
 
-const app=express();
-app.use(cors({origin:process.env.CLIENT_ORIGIN||'http://localhost:5173'}));
-app.use(express.json({limit:'1mb'}));
-app.get('/api/health',async(req,res)=>{
-  try { await pool.query('SELECT 1'); res.json({status:'ok',database:'connected'}); }
-  catch(e) { console.error(e); res.status(503).json({status:'error',database:'disconnected'}); }
+const app = express();
+
+app.use(cors({
+  origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173'
+}));
+
+app.use(express.json({ limit: '1mb' }));
+
+app.get('/api/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ status: 'ok', database: 'connected' });
+  } catch (error) {
+    console.error(error);
+    res.status(503).json({
+      status: 'error',
+      database: 'disconnected'
+    });
+  }
 });
-app.use('/api/auth',authRoutes);
-app.use('/api/movies',movieRoutes);
-app.use('/api/user',userRoutes);
-app.use((err,req,res,next)=>{console.error(err);res.status(500).json({message:'Unexpected server error.'});});
-const port=process.env.PORT||5000;
-app.listen(port,()=>console.log(`FRAME X API running at http://localhost:${port}`));app.listen(port, '0.0.0.0', () => {
+
+app.use('/api/auth', authRoutes);
+app.use('/api/movies', movieRoutes);
+app.use('/api/user', userRoutes);
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({
+    message: 'Unexpected server error.'
+  });
+});
+
+const port = process.env.PORT || 5000;
+
+app.listen(port, '0.0.0.0', () => {
   console.log(`FRAME X API running on port ${port}`);
 });
