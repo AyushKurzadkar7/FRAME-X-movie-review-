@@ -18,4 +18,6 @@ app.use('/api/movies',movieRoutes);
 app.use('/api/user',userRoutes);
 app.use((err,req,res,next)=>{console.error(err);res.status(500).json({message:'Unexpected server error.'});});
 const port=process.env.PORT||5000;
-app.listen(port,()=>console.log(`FRAME X API running at http://localhost:${port}`));
+app.listen(port,()=>console.log(`FRAME X API running at http://localhost:${port}`));app.listen(port, '0.0.0.0', () => {
+  console.log(`FRAME X API running on port ${port}`);
+});
